@@ -68,7 +68,7 @@ def parse_source(html,n):
         if not frequency: raise ValueError('Missing sales frequency')
         grades.append({'price':price,'count':int(match[1]),'frequency':frequency})
     # Only raw-section completed rows; exclude active marketplace advertisements.
-    section=next((x for x in root.walk() if 'completed-auctions-used' in (x.attrs.get('class') or '').split()),None)
+    section=next((x for x in root.walk() if 'completed-auctions-used' in (x.attrs.get('class') or '').split() and x.find('tr') is not None),None)
     sales=[]
     if section:
         for row in section.walk():
