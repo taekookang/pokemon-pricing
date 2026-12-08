@@ -123,7 +123,7 @@ def refresh(path=Path('index.html'),fetch=None,pause=1):
     updated.sort(key=sortkey)
     updated=[re.sub(r'(<tr[^>]*><td>).*?(</td>)',lambda m:m[1]+str(i)+m[2],r,count=1,flags=re.S) for i,r in enumerate(updated,1)]
     result=re.sub(r'<tbody>.*?</tbody>',lambda m:'<tbody>'+''.join(updated)+'</tbody>',original,count=1,flags=re.S)
-    summary=f'30 cards, ranked by <b>PSA 10 price, highest first</b>. Last update attempt: {now}. {30-len(failed)}/30 cards refreshed. All prices in USD. Updates run daily around 8 a.m. New York time.'
+    summary=f'30 cards, ranked by <b>PSA 10 price, highest first</b>. Last update attempt: {now}. {30-len(failed)}/30 cards refreshed. All prices in USD. Updates run daily through December 31, 2026, then monthly on the 1st starting January 2027, around 8:07 a.m. New York time.'
     if failed: summary+=' Some prices could not be refreshed; affected cards retain their previous values and are marked below.'
     result=re.sub(r'(<h1>.*?</h1>)<p>.*?</p>',lambda m:m[1]+'<p>'+summary+'</p>',result,count=1,flags=re.S)
     result=result.replace('All 30 pages supplied prices, so no price cells needed a dash.','A dash means the source has no guide price available.')
