@@ -1,0 +1,66 @@
+name: Monthly prices from January 2027
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 8 1 * *'
+      timezone: America/New_York
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pokemon-pricing-pages
+  cancel-in-progress: false
+jobs:
+  window:
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      run: ${{ steps.window.outputs.run }}
+    steps:
+      - name: Start monthly updates in 2027
+        id: window
+        env:
+          TZ: America/New_York
+        run: |
+          run_date=$(date +%F)
+          if [[ "$run_date" > "2026-12-31" ]]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+  update-and-publish:
+    needs: window
+    if: needs.window.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Refresh all 30 cards
+        continue-on-error: true
+        run: python refresh.py
+      - name: Save updated dashboard
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh Pokemon prices'
+            git push
+          fi
+      - name: Prepare public files
+        run: |
+          mkdir -p public
+          cp index.html public/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Publish page
+        id: deployment
+        uses: actions/deploy-pages@v4
