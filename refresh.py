@@ -82,6 +82,8 @@ def render_row(n,img,grades,sale,checked):
     cells=''
     for i,g in enumerate(grades):
         price='-' if g['price'] is None else f"${g['price']:,.2f}"
+        if i == 2 and g['price'] is not None:
+            price=f'<a href="{source_url(n)}#full-prices" target="_blank" rel="noopener" title="View PSA 10 price on PriceCharting">{price}</a>'
         est='<span class="estimate">Estimate · no recorded PSA 10 sales</span>' if i==2 and g['count']==0 and g['price'] is not None else ''
         cells+=f'<td class="money">{price}<small>{g["count"]} listed sales · {escape(g["frequency"])}</small>{est}</td>'
     salehtml=f'<a href="{sale[1]}" target="_blank" rel="noopener">View raw sale ↗</a><small>{sale[0]}</small>' if sale else '-'
